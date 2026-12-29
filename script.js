@@ -236,6 +236,7 @@ function bars(rows) {
 function renderFinance() {
   const [a, z] = range(), list = entries().filter(e => e.date >= a && e.date <= z).sort((x,y) => y.date.localeCompare(x.date));
   const gross = sum(list,'value'), km = sum(list,'km'), result = sum(list,'result');
+  const today = sum(entries().filter(e => e.date === iso()), 'result'), goal = Math.round(db.settings.goal * 100);
   const days = {}; list.forEach(e => (days[e.date] ||= []).push(e));
   const series = k => Object.keys(days).sort().map(d => [br(d).slice(0,5), sum(days[d], k)]);
   const week = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map((n,i) => { const ds = Object.keys(days).filter(d => new Date(d+'T12:00').getDay() === i); return [n, ds.length ? Math.round(ds.reduce((t,d) => t + sum(days[d],'result'), 0)/ds.length) : 0]; });
@@ -243,7 +244,10 @@ function renderFinance() {
   $('#app').innerHTML = `<h1>Financeiro</h1>
   <div class="chips">${Object.entries({hoje:'Hoje',ontem:'Ontem','7d':'7 dias',semana:'Esta semana',mes:'Este mês',anterior:'Mês anterior',custom:'Personalizado'}).map(([k,l]) => `<button data-period="${k}" class="${period === k ? 'on' : ''}">${l}</button>`).join('')}</div>
   ${period === 'custom' ? `<div class="grid">${field('from','De',from,'date')}${field('to','Até',to,'date')}</div>` : ''}
-  <div class="card"><p class="mute">Resultado após combustível</p><div class="big">${brl(result)}</div><div class="grid">${cards.map(c => `<div><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div></div>
+  <div class="card hero"><p class="mute">Resultado após combustível</p><div class="big ${result < 0 ? 'neg' : ''}">${brl(result)}</div>
+  <div class="duo">${cards.slice(0,2).map(c => `<div><small class="mute">${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>
+  <div class="today"><p class="mute">Hoje: ${brl(today)} da meta de ${brl(goal)}</p><div class="track"><i style="width:${Math.min(100, Math.max(0, today/goal*100))}%"></i></div></div>
+  <div class="grid">${cards.slice(2).map(c => `<div><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div></div>
   <div class="row"><button data-act="manual">Registrar ganhos do dia</button></div>
   <div class="cols">${[['Faturamento por dia',series('value')],['Resultado após combustível',series('result')],['Custo de combustível',series('fuel')],['Média por dia da semana trabalhado',list.length ? week : []]].map(([t,r]) => `<section><h2>${t}</h2><div class="card">${bars(r)}</div></section>`).join('')}</div>
   <h2>Registros</h2>${list.map(e => `<button class="item" data-${e.trip ? 'trip' : 'manual'}="${e.id}"><span>${e.type}<small>${br(e.date)}, ${dec(e.km)} km</small></span><span><b>${brl(e.value)}</b><small>sobra ${brl(e.result)}</small></span></button>`).join('') || '<p class="mute">Conclua uma corrida ou registre o total de um dia.</p>'}`;
