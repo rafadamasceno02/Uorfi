@@ -190,7 +190,7 @@ function tripDetail(id) {
   ${b('edit','Editar')}${b('delTrip','Excluir')}</div>`);
 }
 function editForm(kind, id) {
-  const r = (kind === 'trip' ? db.trips : db.financial_records).find(x => x.id === id);
+const r = (kind === 'trip' || kind === 'conclude' ? db.trips : db.financial_records).find(x => x.id === id);
   const done = r?.status === 'concluida' || (kind === 'conclude');
   const value = done ? r.realValue ?? r.value : r?.value, km = done ? r.realKm ?? r.km : r?.km;
   const manual = kind === 'manual';
